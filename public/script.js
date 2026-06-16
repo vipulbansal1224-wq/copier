@@ -32,6 +32,7 @@ document.getElementById('cloneForm').addEventListener('submit', async (e) => {
     const useProxy = document.getElementById('useProxyToggle').checked;
     const deepClone = document.getElementById('deepCloneToggle').checked;
     const maxDepth = document.getElementById('maxDepthInput').value;
+    const useBrowser = document.getElementById('useBrowserToggle').checked;
     
     const submitBtn = document.getElementById('submitBtn');
     const loader = document.getElementById('loader');
@@ -61,7 +62,7 @@ document.getElementById('cloneForm').addEventListener('submit', async (e) => {
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ url: urlInput, useProxy, deepClone, maxDepth })
+            body: JSON.stringify({ url: urlInput, useProxy, deepClone, maxDepth, useBrowser })
         });
 
         const data = await response.json();

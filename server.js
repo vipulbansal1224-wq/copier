@@ -6,6 +6,64 @@ const fs = require('fs');
 const axios = require('axios');
 const { HttpsProxyAgent } = require('https-proxy-agent');
 const { HttpProxyAgent } = require('http-proxy-agent');
+const puppeteerExtra = require('puppeteer-extra');
+const StealthPlugin = require('puppeteer-extra-plugin-stealth');
+puppeteerExtra.use(StealthPlugin());
+
+class PuppeteerStealthPlugin {
+    apply(registerAction) {
+        let browser;
+        registerAction('beforeStart', async () => {
+            browser = await puppeteerExtra.launch({
+                headless: "new",
+                args: ['--no-sandbox', '--disable-setuid-sandbox']
+            });
+        });
+
+        registerAction('afterResponse', async ({response}) => {
+            const contentType = response.headers['content-type'] || response.headers['Content-Type'];
+            const isHtml = contentType && contentType.split(';')[0] === 'text/html';
+            if (isHtml) {
+                const url = response.url;
+                const page = await browser.newPage();
+                try {
+                    await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 });
+                    
+                    // scroll to bottom to load lazy images
+                    await page.evaluate(async () => {
+                        await new Promise((resolve) => {
+                            let totalHeight = 0;
+                            const distance = 100;
+                            const timer = setInterval(() => {
+                                const scrollHeight = document.body.scrollHeight;
+                                window.scrollBy(0, distance);
+                                totalHeight += distance;
+                                if(totalHeight >= scrollHeight - window.innerHeight){
+                                    clearInterval(timer);
+                                    resolve();
+                                }
+                            }, 100);
+                        });
+                    });
+                    
+                    const content = await page.content();
+                    return Buffer.from(content).toString('binary');
+                } catch (e) {
+                    console.error('Puppeteer plugin error:', e);
+                    return response.body;
+                } finally {
+                    await page.close();
+                }
+            } else {
+                return response.body;
+            }
+        });
+
+        registerAction('afterFinish', async () => {
+            if (browser) await browser.close();
+        });
+    }
+}
 
 const app = express();
 const PORT = 3000;
@@ -76,7 +134,7 @@ async function getWorkingProxy() {
 }
 
 app.post('/api/clone', async (req, res) => {
-    const { url, useProxy, deepClone, maxDepth } = req.body;
+    const { url, useProxy, deepClone, maxDepth, useBrowser } = req.body;
 
     if (!url) {
         return res.status(400).json({ error: 'URL is required' });
@@ -118,6 +176,10 @@ app.post('/api/clone', async (req, res) => {
         if (deepClone) {
             options.recursive = true;
             options.maxRecursiveDepth = parseInt(maxDepth, 10) || 1;
+        }
+
+        if (useBrowser) {
+            options.plugins = [new PuppeteerStealthPlugin()];
         }
 
         // Dynamically import website-scraper
