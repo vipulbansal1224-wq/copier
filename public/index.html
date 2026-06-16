@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Cloner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-animation">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1 class="title">Web<span class="highlight">Cloner</span></h1>
+            <p class="subtitle">Download any website's frontend source code in seconds.</p>
+        </header>
+
+        <section class="ip-panel">
+            <div class="ip-info">
+                <span class="ip-label">Your Current IP:</span>
+                <strong id="currentIp" class="ip-value">Loading...</strong>
+                <span id="currentLoc" class="ip-loc"></span>
+            </div>
+            
+            <div class="proxy-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="useProxyToggle">
+                    <span class="slider round"></span>
+                </label>
+                <span class="toggle-label">Use Random Global IP (Proxy)</span>
+            </div>
+            <div class="proxy-warning">Note: Free proxies may be slow or fail. Turn off if cloning fails.</div>
+        </section>
+
+        <section class="advanced-panel">
+            <h3 class="advanced-title">Advanced Settings</h3>
+            <div class="proxy-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="deepCloneToggle">
+                    <span class="slider round"></span>
+                </label>
+                <span class="toggle-label">Enable Deep Crawl (Entire Website)</span>
+            </div>
+            
+            <div id="depthControl" class="depth-control hidden">
+                <label for="maxDepthInput" class="depth-label">Crawl Depth Limit: <span id="depthVal">1</span></label>
+                <input type="range" id="maxDepthInput" min="1" max="3" value="1" class="depth-slider">
+                <div class="depth-warning">Warning: Higher depths take much longer and create huge ZIP files.</div>
+            </div>
+        </section>
+
+        <section class="cloner-card">
+            <form id="cloneForm" class="clone-form">
+                <div class="input-group">
+                    <input type="url" id="urlInput" placeholder="https://example.com" required autocomplete="off">
+                    <div class="input-glow"></div>
+                </div>
+                <button type="submit" id="submitBtn" class="btn-primary">
+                    <span class="btn-text">Clone Website</span>
+                    <div class="loader hidden" id="loader"></div>
+                </button>
+            </form>
+
+            <div id="statusArea" class="status-area hidden">
+                <div class="status-message" id="statusMessage">Cloning in progress... This may take a minute.</div>
+            </div>
+
+            <div id="resultArea" class="result-area hidden">
+                <div class="success-icon">✓</div>
+                <h3 class="success-title">Clone Successful!</h3>
+                <p class="success-desc">Your website archive is ready to download.</p>
+                <div id="proxyUsedInfo" class="proxy-used-info hidden">
+                    Cloned using IP: <strong id="proxyIpUsed"></strong> (<span id="proxyLocUsed"></span>)
+                </div>
+                <a href="#" id="downloadLink" class="btn-download" download>
+                    Download ZIP
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
